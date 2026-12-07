@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Category</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 14px;
+            color: #222;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 24px 16px;
+        }
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 20px 24px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e5e5e5;
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+        .header h1 {
+            font-size: 20px;
+            margin: 0;
+            font-weight: 600;
+        }
+        .header a {
+            color: #0b5ed7;
+            text-decoration: none;
+            font-size: 13px;
+        }
+        .header a:hover {
+            text-decoration: underline;
+        }
+        .form-box {
+            border: 1px solid #e2e2e2;
+            background: #fafafa;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+        }
+        .form-title {
+            font-weight: 600;
+            margin: 0 0 12px 0;
+            font-size: 15px;
+        }
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+        }
+        .field {
+            flex: 1;
+            min-width: 200px;
+        }
+        .field label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .field input[type="text"],
+        .field input[type="file"] {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #ccc;
+            background: #fff;
+            font-size: 14px;
+        }
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+        button {
+            padding: 7px 14px;
+            font-size: 13px;
+            border: 1px solid #ccc;
+            background: #fff;
+            color: #222;
+            cursor: pointer;
+        }
+        button.btn-primary {
+            background: #0d6efd;
+            border-color: #0d6efd;
+            color: #fff;
+        }
+        button.btn-primary:hover {
+            background: #0b5ed7;
+        }
+        button.btn-danger {
+            background: #fff;
+            border-color: #dc3545;
+            color: #dc3545;
+        }
+        button.btn-danger:hover {
+            background: #dc3545;
+            color: #fff;
+        }
+        button.btn-sm {
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+        .message {
+            display: none;
+            padding: 8px 12px;
+            margin-bottom: 14px;
+            border: 1px solid #ccc;
+            font-size: 13px;
+        }
+        .message.ok {
+            display: block;
+            background: #edf7ed;
+            border-color: #b7dfb9;
+            color: #1e4620;
+        }
+        .message.err {
+            display: block;
+            background: #fdeded;
+            border-color: #f1b6b6;
+            color: #5f2120;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: middle;
+        }
+        th {
+            background: #f2f2f2;
+            font-weight: 600;
+        }
+        td.center, th.center {
+            text-align: center;
+        }
+        .thumb {
+            width: 44px;
+            height: 44px;
+            object-fit: cover;
+            border: 1px solid #ddd;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .empty {
+            text-align: center;
+            color: #666;
+            padding: 18px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Quản lý Category</h1>
+        <a href="/swagger-ui/index.html" target="_blank">Mở Swagger UI</a>
+    </div>
+
+    <div id="statusMsg" class="message"></div>
+
+    <form id="categoryForm" class="form-box">
+        <p id="formTitle" class="form-title">Thêm Category mới</p>
+        <input type="hidden" id="categoryId">
+        <div class="form-row">
+            <div class="field">
+                <label for="categoryName">Tên Category</label>
+                <input type="text" id="categoryName" placeholder="Nhập tên category..." required>
+            </div>
+            <div class="field">
+                <label for="iconFile">Icon (tùy chọn)</label>
+                <input type="file" id="iconFile" accept="image/*">
+            </div>
+            <div class="actions">
+                <button type="submit" id="submitBtn" class="btn-primary">Thêm</button>
+                <button type="button" id="cancelBtn" style="display:none;">Hủy</button>
+            </div>
+        </div>
+    </form>
+
+    <table>
+        <thead>
+        <tr>
+            <th class="center" style="width: 70px;">ID</th>
+            <th class="center" style="width: 90px;">Icon</th>
+            <th>Tên Category</th>
+            <th class="center" style="width: 140px;">Thao tác</th>
+        </tr>
+        </thead>
+        <tbody id="categoryTableBody">
+        <tr><td colspan="4" class="empty">Đang tải dữ liệu...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    const API_BASE = "/api/category";
+    const form = document.getElementById("categoryForm");
+    const formTitle = document.getElementById("formTitle");
+    const categoryIdInput = document.getElementById("categoryId");
+    const categoryNameInput = document.getElementById("categoryName");
+    const iconFileInput = document.getElementById("iconFile");
+    const submitBtn = document.getElementById("submitBtn");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const tableBody = document.getElementById("categoryTableBody");
+
+    function showMessage(text, isSuccess) {
+        statusMsg.textContent = text;
+        statusMsg.className = "message " + (isSuccess ? "ok" : "err");
+    }
+
+    function resetForm() {
+        categoryIdInput.value = "";
+        categoryNameInput.value = "";
+        iconFileInput.value = "";
+        formTitle.textContent = "Thêm Category mới";
+        submitBtn.textContent = "Thêm";
+        cancelBtn.style.display = "none";
+    }
+
+    function startEdit(category) {
+        categoryIdInput.value = category.categoryId;
+        categoryNameInput.value = category.categoryName || "";
+        iconFileInput.value = "";
+        formTitle.textContent = "Cập nhật Category #" + category.categoryId;
+        submitBtn.textContent = "Lưu";
+        cancelBtn.style.display = "inline-block";
+        categoryNameInput.focus();
+    }
+
+    async function loadCategories() {
+        try {
+            const res = await fetch(API_BASE);
+            const data = await res.json();
+            const list = Array.isArray(data.body) ? data.body : [];
+            renderTable(list);
+        } catch (err) {
+            showMessage("Không tải được danh sách Category.", false);
+        }
+    }
+
+    function renderTable(list) {
+        tableBody.innerHTML = "";
+        if (list.length === 0) {
+            const tr = document.createElement("tr");
+            const td = document.createElement("td");
+            td.colSpan = 4;
+            td.className = "empty";
+            td.textContent = "Chưa có dữ liệu Category.";
+            tr.appendChild(td);
+            tableBody.appendChild(tr);
+            return;
+        }
+
+        list.forEach(item => {
+            const tr = document.createElement("tr");
+
+            const tdId = document.createElement("td");
+            tdId.className = "center";
+            tdId.textContent = item.categoryId;
+
+            const tdIcon = document.createElement("td");
+            tdIcon.className = "center";
+            if (item.icon) {
+                const img = document.createElement("img");
+                img.className = "thumb";
+                img.src = "/uploads/" + encodeURIComponent(item.icon);
+                img.alt = item.categoryName || "icon";
+                tdIcon.appendChild(img);
+            } else {
+                tdIcon.textContent = "-";
+            }
+
+            const tdName = document.createElement("td");
+            tdName.textContent = item.categoryName || "";
+
+            const tdActions = document.createElement("td");
+            tdActions.className = "center";
+
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "btn-sm";
+            editBtn.textContent = "Sửa";
+            editBtn.style.marginRight = "6px";
+            editBtn.addEventListener("click", () => startEdit(item));
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.className = "btn-sm btn-danger";
+            deleteBtn.textContent = "Xóa";
+            deleteBtn.addEventListener("click", () => deleteCategory(item));
+
+            tdActions.appendChild(editBtn);
+            tdActions.appendChild(deleteBtn);
+
+            tr.appendChild(tdId);
+            tr.appendChild(tdIcon);
+            tr.appendChild(tdName);
+            tr.appendChild(tdActions);
+            tableBody.appendChild(tr);
+        });
+    }
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = categoryNameInput.value.trim();
+        if (!name) {
+            showMessage("Vui lòng nhập tên Category.", false);
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("categoryName", name);
+        if (iconFileInput.files.length > 0) {
+            formData.append("icon", iconFileInput.files[0]);
+        }
+
+        const id = categoryIdInput.value;
+        let url = API_BASE + "/addCategory";
+        let method = "POST";
+        if (id) {
+            url = API_BASE + "/updateCategory";
+            method = "PUT";
+            formData.append("categoryId", id);
+        }
+
+        try {
+            const res = await fetch(url, { method, body: formData });
+            const data = await res.json();
+            if (res.ok && data.status) {
+                showMessage(data.message || "Thành công.", true);
+                resetForm();
+                await loadCategories();
+            } else {
+                showMessage(data.message || "Thao tác thất bại.", false);
+            }
+        } catch (err) {
+            showMessage("Lỗi kết nối tới server.", false);
+        }
+    });
+
+    async function deleteCategory(item) {
+        if (!confirm("Xóa Category \"" + item.categoryName + "\"?")) {
+            return;
+        }
+        try {
+            const url = API_BASE + "/deleteCategory?categoryId=" + encodeURIComponent(item.categoryId);
+            const res = await fetch(url, { method: "DELETE" });
+            const data = await res.json();
+            if (res.ok && data.status) {
+                showMessage(data.message || "Xóa thành công.", true);
+                if (categoryIdInput.value === String(item.categoryId)) {
+                    resetForm();
+                }
+                await loadCategories();
+            } else {
+                showMessage(data.message || "Xóa thất bại.", false);
+            }
+        } catch (err) {
+            showMessage("Lỗi kết nối tới server.", false);
+        }
+    }
+
+    cancelBtn.addEventListener("click", resetForm);
+    loadCategories();
+</script>
+</body>
+</html>
