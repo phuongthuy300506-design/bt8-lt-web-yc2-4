@@ -1,7 +1,6 @@
 package vn.iotstar.Controller.api;
 
 import java.util.Optional;
-import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -88,7 +87,7 @@ public class CategoryAPIController {
 
         Category category = new Category();
         if (icon != null && !icon.isEmpty()) {
-            category.setIcon(saveIconFile(icon));
+            category.setIcon(storageService.storeWithUuid(icon));
         }
         category.setCategoryName(trimmedName);
         categoryService.save(category);
@@ -120,8 +119,8 @@ public class CategoryAPIController {
         Category category = optCategory.get();
         if (icon != null && !icon.isEmpty()) {
             String oldIcon = category.getIcon();
-            category.setIcon(saveIconFile(icon));
-            deleteIconSilently(oldIcon);
+            category.setIcon(storageService.storeWithUuid(icon));
+            storageService.deleteQuietly(oldIcon);
         }
         category.setCategoryName(trimmedName);
         categoryService.save(category);
@@ -140,25 +139,7 @@ public class CategoryAPIController {
         Category category = optCategory.get();
         String oldIcon = category.getIcon();
         categoryService.delete(category);
-        deleteIconSilently(oldIcon);
+        storageService.deleteQuietly(oldIcon);
         return new ResponseEntity<>(new Response(true, "Xóa Thành công", category), HttpStatus.OK);
-    }
-
-    private String saveIconFile(MultipartFile icon) {
-        String uuid = UUID.randomUUID().toString();
-        String filename = storageService.getSorageFilename(icon, uuid);
-        storageService.store(icon, filename);
-        return filename;
-    }
-
-    private void deleteIconSilently(String filename) {
-        if (filename == null || filename.isBlank()) {
-            return;
-        }
-        try {
-            storageService.delete(filename);
-        } catch (Exception ignored) {
-            // Không chặn thao tác CRUD nếu file cũ đã bị xóa trước đó
-        }
     }
 }

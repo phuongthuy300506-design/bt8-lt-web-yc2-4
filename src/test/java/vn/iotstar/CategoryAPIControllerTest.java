@@ -25,6 +25,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import vn.iotstar.entity.Category;
 import vn.iotstar.repository.CategoryRepository;
+import vn.iotstar.repository.ProductRepository;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -36,8 +37,12 @@ class CategoryAPIControllerTest {
     @Autowired
     private CategoryRepository categoryRepository;
 
+    @Autowired
+    private ProductRepository productRepository;
+
     @BeforeEach
     void cleanDb() {
+        productRepository.deleteAll();
         categoryRepository.deleteAll();
     }
 
@@ -167,7 +172,22 @@ class CategoryAPIControllerTest {
                 .andExpect(jsonPath("$.paths['/api/category/getCategory']").exists())
                 .andExpect(jsonPath("$.paths['/api/category/addCategory']").exists())
                 .andExpect(jsonPath("$.paths['/api/category/updateCategory']").exists())
-                .andExpect(jsonPath("$.paths['/api/category/deleteCategory']").exists());
+                .andExpect(jsonPath("$.paths['/api/category/deleteCategory']").exists())
+                .andExpect(jsonPath("$.paths['/api/product']").exists())
+                .andExpect(jsonPath("$.paths['/api/product/search']").exists())
+                .andExpect(jsonPath("$.paths['/api/product/getProduct']").exists())
+                .andExpect(jsonPath("$.paths['/api/product/addProduct']").exists())
+                .andExpect(jsonPath("$.paths['/api/product/updateProduct']").exists())
+                .andExpect(jsonPath("$.paths['/api/product/deleteProduct']").exists());
+
+        mockMvc.perform(get("/webjars/jquery/3.6.4/jquery.min.js"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/webjars/bootstrap/5.3.2/css/bootstrap.min.css"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js"))
+                .andExpect(status().isOk());
 
         mockMvc.perform(get("/swagger-ui.html"))
                 .andExpect(status().is3xxRedirection());
@@ -186,6 +206,9 @@ class CategoryAPIControllerTest {
                 .getResponse()
                 .getContentAsString(StandardCharsets.UTF_8);
         assertTrue(html.contains("Quản lý Category"));
-        assertTrue(html.contains("id=\"categoryForm\""));
+        assertTrue(html.contains("id=\"createCategoryModal\""));
+        assertTrue(html.contains("id=\"updateCategoryModal\""));
+        assertTrue(html.contains("id=\"createProductModal\""));
+        assertTrue(html.contains("id=\"updateProductModal\""));
     }
 }

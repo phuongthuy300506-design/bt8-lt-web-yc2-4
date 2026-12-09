@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.UUID;
 
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.core.io.Resource;
@@ -76,6 +77,25 @@ public class FileSystemStorageServiceImpl implements IStorageService {
     public void delete(String storeFilename) throws Exception {
         Path destinationFile = rootLocation.resolve(Paths.get(storeFilename)).normalize().toAbsolutePath();
         Files.deleteIfExists(destinationFile);
+    }
+
+    @Override
+    public String storeWithUuid(MultipartFile file) {
+        String filename = getSorageFilename(file, UUID.randomUUID().toString());
+        store(file, filename);
+        return filename;
+    }
+
+    @Override
+    public void deleteQuietly(String filename) {
+        if (filename == null || filename.isBlank()) {
+            return;
+        }
+        try {
+            delete(filename);
+        } catch (Exception ignored) {
+            // Bỏ qua nếu file cũ không còn tồn tại trên ổ đĩa
+        }
     }
 
     @Override

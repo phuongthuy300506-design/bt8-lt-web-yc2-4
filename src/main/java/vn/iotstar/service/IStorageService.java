@@ -17,4 +17,8 @@ public interface IStorageService {
     void store(MultipartFile file, String storeFilename);
 
     String getSorageFilename(MultipartFile file, String id);
+
+    String storeWithUuid(MultipartFile file);
+
+    void deleteQuietly(String filename);
 }

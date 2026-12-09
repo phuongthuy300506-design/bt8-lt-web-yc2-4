@@ -15,9 +15,9 @@ public class OpenApiConfig {
     public OpenAPI categoryApiOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Category CRUD RESTful API")
+                        .title("Category & Product CRUD RESTful API")
                         .version("1.0.0")
-                        .description("API quản lý danh mục (Category) trên Spring Boot 3.1.5 với Swagger 3 (OpenAPI 3)"))
+                        .description("API quản lý Category và Product trên Spring Boot 3.1.5 với Swagger 3 (OpenAPI 3)"))
                 .servers(List.of(new Server().url("http://localhost:8082").description("Local Server")));
     }
 }
